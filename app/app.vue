@@ -66,8 +66,8 @@
                   {{ hasTargetImage ? 'Start the evolution to see the image take shape here.' : 'Upload a reference image to get started.' }}
                 </div>
               </div>
-              <section v-if="populationSamples.length" class="mt-5" aria-label="Population samples">
-                <h3 class="text-sm font-semibold">Population samples</h3>
+              <details v-if="populationSamples.length" class="mt-5">
+                <summary class="cursor-pointer text-sm font-semibold">Population samples</summary>
                 <p class="mb-3 mt-1 text-xs text-neutral-500">
                   Four individuals evenly spaced by fitness rank in the latest generation.
                 </p>
@@ -80,9 +80,9 @@
                     :background-color="canvasBackgroundColor"
                   />
                 </div>
-              </section>
-              <div v-if="bestErrorMap" class="mt-5">
-                <h3 class="text-sm font-semibold">Error heatmap</h3>
+              </details>
+              <details v-if="bestErrorMap" class="mt-5">
+                <summary class="cursor-pointer text-sm font-semibold">Error heatmap</summary>
                 <p class="mb-2 mt-1 text-xs text-neutral-500">
                   Brighter areas have more weighted pixel error compared with the reference.
                 </p>
@@ -91,7 +91,7 @@
                   :width="CANVAS_CONFIG.worldSize"
                   :height="CANVAS_CONFIG.worldSize"
                 />
-              </div>
+              </details>
               <div class="mt-5 space-y-4">
                 <MetricsDisplay
                   :generation="generation"
