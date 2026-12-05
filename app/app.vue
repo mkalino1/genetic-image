@@ -105,10 +105,13 @@
                 />
                 <div class="flex flex-wrap items-center gap-2">
                   <UButton :disabled="!hasTargetImage || isEvolving" icon="lucide:play" @click="startEvolution">
-                    {{ isEvolving ? 'Evolving…' : generation > 0 ? 'Restart evolution' : 'Start evolution' }}
+                    {{ isEvolving ? 'Evolving…' : canContinue ? 'Continue' : generation > 0 ? 'Restart evolution' : 'Start evolution' }}
                   </UButton>
-                  <UButton :disabled="!isEvolving" color="neutral" variant="outline" icon="lucide:square" @click="stopEvolution">
-                    Stop
+                  <UButton v-if="canContinue" :disabled="isEvolving" color="neutral" variant="outline" icon="lucide:rotate-ccw" @click="restartEvolution">
+                    Restart
+                  </UButton>
+                  <UButton v-if="isEvolving" color="neutral" variant="outline" icon="lucide:square" @click="pauseEvolution">
+                    Pause
                   </UButton>
                   <UButton :disabled="!currentBestIndividual" color="neutral" variant="outline" icon="lucide:download" @click="downloadEvolutionImage">
                     Download image
@@ -116,7 +119,8 @@
                   <EvolutionParameters v-model="evolutionParams" />
                 </div>
                 <p v-if="!hasTargetImage" class="text-sm text-neutral-500">Upload an image to get started.</p>
-                <p v-else-if="isEvolving" class="text-sm text-neutral-500">You can stop the evolution at any time.</p>
+                <p v-else-if="isEvolving" class="text-sm text-neutral-500">You can pause the evolution at any time and continue it later.</p>
+                <p v-else-if="canContinue" class="text-sm text-neutral-500">Evolution is paused. Continue from the current generation or restart it.</p>
                 <p v-else class="text-sm text-neutral-500">Keep the default settings if you are not sure what to change.</p>
               </div>
             </div>
@@ -201,6 +205,7 @@ const {
 } = target
 const {
   isEvolving,
+  canContinue,
   currentBestIndividual,
   populationSamples,
   generation,
@@ -211,7 +216,7 @@ const {
   profilingSummary,
   evolutionParams,
   startEvolution,
-  stopEvolution,
+  pauseEvolution,
   reset: resetEvolution
 } = evolution
 const { downloadEvolutionImage } = download
@@ -229,6 +234,7 @@ const isDevelopment = import.meta.dev
 
 const evolutionStatus = computed(() => {
   if (isEvolving.value) return 'Evolution in progress'
+  if (canContinue.value) return 'Evolution paused'
   if (generation.value > 0) return 'Result available'
   if (hasTargetImage.value) return 'Ready to start'
   return 'Waiting for image'
@@ -244,5 +250,10 @@ const setTargetImage = async (imageData: string) => {
   resetEvolution()
   resetAi()
   await loadTargetImage(imageData)
+}
+
+const restartEvolution = () => {
+  resetEvolution()
+  startEvolution()
 }
 </script>
